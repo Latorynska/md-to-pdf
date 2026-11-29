@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MD → PDF Lokal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b82f6'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">M↓</span>
+      <div>
+        <strong>MD → PDF</strong>
+        <span class="brand-sub">editor markdown lokal</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="offline-badge" title="Semua library tersimpan lokal, tidak butuh internet">● Offline</span>
+      <button id="btn-open" class="btn" type="button" title="Buka file .md">Buka .md</button>
+      <button id="btn-sample" class="btn" type="button">Contoh</button>
+      <button id="btn-clear" class="btn" type="button">Bersihkan</button>
+      <button id="btn-settings" class="btn" type="button" aria-pressed="false">⚙ Pengaturan</button>
+      <button id="btn-export" class="btn btn-primary" type="button">⬇ Export PDF</button>
+    </div>
+    <input id="file-input" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden />
+  </header>
+
+  <div class="app-shell">
+    <aside id="settings" class="settings" aria-label="Pengaturan tampilan dan PDF">
+      <div class="settings-head">
+        <strong>Pengaturan</strong>
+        <button id="btn-close-settings" class="icon-btn" type="button" title="Tutup">×</button>
+      </div>
+
+      <section class="settings-group">
+        <h3>Tipografi</h3>
+        <label class="field">
+          <span>Font</span>
+          <select id="font-family">
+            <option value="system-ui, -apple-system, 'Segoe UI', sans-serif">System UI</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="'Segoe UI', sans-serif">Segoe UI</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="'Courier New', Courier, monospace">Courier New</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <label class="field" id="custom-font-field" hidden>
+          <span>CSS font-family</span>
+          <input id="font-family-custom" type="text" placeholder="mis. 'Fira Code', Consolas, monospace" />
+        </label>
+        <label class="field range-field">
+          <span>Ukuran font <output id="font-size-out">16px</output></span>
+          <input id="font-size" type="range" min="12" max="24" step="1" value="16" />
+        </label>
+        <label class="field range-field">
+          <span>Jarak baris <output id="line-height-out">1.65</output></span>
+          <input id="line-height" type="range" min="1.2" max="2.2" step="0.05" value="1.65" />
+        </label>
+      </section>
+
+      <section class="settings-group">
+        <h3>Pratinjau</h3>
+        <label class="check-field">
+          <input id="sync-scroll" type="checkbox" checked />
+          <span>Sinkronkan scroll editor ↔ preview</span>
+        </label>
+        <p class="hint">Saat salah satu digeser, yang lain mengikuti posisi baris yang bersesuaian.</p>
+      </section>
+
+      <section class="settings-group">
+        <h3>Warna</h3>
+        <div class="color-grid">
+          <label class="field"><span>Teks</span><input id="color-text" type="color" value="#1f2937" /></label>
+          <label class="field"><span>Latar</span><input id="color-bg" type="color" value="#ffffff" /></label>
+          <label class="field"><span>Taut / aksen</span><input id="color-link" type="color" value="#2563eb" /></label>
+          <label class="field"><span>Latar kode</span><input id="color-code-bg" type="color" value="#f3f4f6" /></label>
+        </div>
+        <label class="check-field">
+          <input id="dark-mode" type="checkbox" />
+          <span>Mode gelap (pratinjau &amp; PDF)</span>
+        </label>
+      </section>
+
+      <section class="settings-group">
+        <h3>Halaman PDF</h3>
+        <label class="field">
+          <span>Ukuran kertas</span>
+          <select id="page-format">
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+            <option value="legal">Legal</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Orientasi</span>
+          <select id="page-orientation">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label class="field range-field">
+          <span>Margin <output id="margin-out">12 mm</output></span>
+          <input id="margin" type="range" min="0" max="30" step="1" value="12" />
+        </label>
+        <label class="field">
+          <span>Kualitas gambar</span>
+          <select id="pdf-scale">
+            <option value="1">Standar (1x) — lebih cepat</option>
+            <option value="2" selected>Tajam (2x)</option>
+            <option value="3">Sangat tajam (3x)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Nama file</span>
+          <input id="pdf-filename" type="text" value="dokumen" placeholder="nama-file" />
+        </label>
+      </section>
+
+      <section class="settings-group">
+        <h3>Mermaid</h3>
+        <label class="field">
+          <span>Tema diagram</span>
+          <select id="mermaid-theme">
+            <option value="default">Default</option>
+            <option value="forest">Forest</option>
+            <option value="neutral">Neutral</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label class="check-field">
+          <input id="mermaid-transparent" type="checkbox" checked />
+          <span>Latar diagram transparan</span>
+        </label>
+        <p class="hint">Tulis diagram dengan blok kode <code>mermaid</code> di Markdown.</p>
+      </section>
+
+      <section class="settings-group">
+        <h3>Data</h3>
+        <p class="hint">Draft dan pengaturan tersimpan otomatis di browser ini.</p>
+        <button id="btn-reset-settings" class="btn btn-wide" type="button">Reset pengaturan</button>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <section class="pane editor-pane">
+        <div class="pane-head">
+          <span>Markdown</span>
+          <span class="pane-meta" id="editor-meta">0 kata</span>
+        </div>
+        <textarea id="editor" spellcheck="false" placeholder="Tulis Markdown di sini…"></textarea>
+      </section>
+
+      <div id="divider" class="divider" role="separator" aria-orientation="vertical" title="Geser untuk mengubah lebar"></div>
+
+      <section class="pane preview-pane">
+        <div class="pane-head">
+          <span>Preview</span>
+          <div class="head-actions">
+            <button id="btn-sync-scroll" class="sync-btn" type="button" aria-pressed="true" title="Sinkronkan scroll dengan editor">⇅ Sinkron</button>
+            <span class="pane-meta" id="preview-meta">0 diagram</span>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <article id="preview" class="markdown-body"></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="export-root" aria-hidden="true"></div>
+  <div id="line-mirror" aria-hidden="true"></div>
+
+  <script src="vendor/markdown-it.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/html2pdf.bundle.min.js"></script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

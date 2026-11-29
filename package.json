@@ -1,0 +1,17 @@
+{
+  "name": "md-local-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline Markdown editor with live preview, Mermaid diagrams, and PDF export.",
+  "scripts": {
+    "setup": "node scripts/copy-vendor.mjs",
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.6",
+    "html2pdf.js": "^0.14.0",
+    "markdown-it": "^14.1.0",
+    "mermaid": "^11.9.0"
+  }
+}
